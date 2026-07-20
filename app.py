@@ -1,38 +1,80 @@
+"""Streamlit user interface for the GenAI Document Assistant."""
+
+from __future__ import annotations
+
 import streamlit as st
-from backend import process_document, answer_query, generate_challenges
-from summarizer import summarize_doc
 
-st.set_page_config(page_title="GenAI Document Assistant", layout="wide")
+from document_assistant import (
+    answer_question,
+    create_challenges,
+    load_document,
+    summarise,
+)
+
+st.set_page_config(page_title="GenAI Document Assistant", page_icon="📄", layout="wide")
 st.title("📄 GenAI Document Assistant")
+st.caption("Summarise, question and study an uploaded PDF or TXT document using local Ollama inference.")
 
-uploaded_file = st.file_uploader("Upload a PDF or TXT file", type=["pdf", "txt"])
+uploaded_file = st.file_uploader(
+    "Upload a document",
+    type=["pdf", "txt"],
+    help="Maximum upload size is configured as 25 MB.",
+)
 
-if uploaded_file:
-    st.success("✅ Document uploaded successfully.")
-    doc_text, doc_meta = process_document(uploaded_file)
+if uploaded_file is None:
+    st.info("Upload a PDF or UTF-8 TXT file to begin.")
+    st.stop()
 
-    st.subheader("📋 Document Info")
-    st.json(doc_meta)
+try:
+    document = load_document(uploaded_file, uploaded_file.name)
+except ValueError as exc:
+    st.error(str(exc))
+    st.stop()
 
-    summary = summarize_doc(doc_text)
-    st.subheader("🧠 Auto Summary (≤150 words)")
-    st.write(summary)
+st.success("Document processed successfully.")
+with st.expander("Document metadata", expanded=False):
+    st.json(document.metadata)
 
-    mode = st.radio("Choose Interaction Mode", ["Ask Anything", "Challenge Me"])
+summary_tab, question_tab, challenge_tab = st.tabs(
+    ["Summary", "Ask a question", "Challenge me"]
+)
 
-    if mode == "Ask Anything":
-        query = st.text_input("Ask a question that requires understanding or inference")
-        if query:
-            answer, source = answer_query(doc_text, query)
-            st.markdown(f"**Answer:** {answer}")
-            st.markdown(f"📖 _Justification:_ {source}")
+with summary_tab:
+    if st.button("Generate summary", type="primary"):
+        with st.spinner("Generating summary..."):
+            try:
+                st.write(summarise(document.text))
+            except RuntimeError as exc:
+                st.error(str(exc))
 
-    elif mode == "Challenge Me":
-        if st.button("Generate Logic-Based Questions"):
-            questions = generate_challenges(doc_text)
-            for idx, q in enumerate(questions):
-                user_ans = st.text_input(f"Q{idx+1}: {q['question']}", key=idx)
-                if user_ans:
-                    st.markdown(f"✅ **Your Answer:** {user_ans}")
-                    st.markdown(f"💡 **Correct Answer:** {q['answer']}")
-                    st.markdown(f"📖 _Justification:_ {q['source']}")
+with question_tab:
+    question = st.text_input("Question", placeholder="What is the document's main conclusion?")
+    if st.button("Answer question"):
+        with st.spinner("Finding relevant passages and answering..."):
+            try:
+                answer, context = answer_question(document.text, question)
+            except (ValueError, RuntimeError) as exc:
+                st.error(str(exc))
+            else:
+                st.markdown("### Answer")
+                st.write(answer)
+                with st.expander("Retrieved context"):
+                    st.text(context)
+
+with challenge_tab:
+    challenge_count = st.slider("Number of questions", 1, 5, 3)
+    if st.button("Generate challenges"):
+        with st.spinner("Generating questions..."):
+            try:
+                st.session_state["challenges"] = create_challenges(
+                    document.text, challenge_count
+                )
+            except (ValueError, RuntimeError) as exc:
+                st.error(str(exc))
+
+    for index, challenge in enumerate(st.session_state.get("challenges", []), start=1):
+        st.markdown(f"### {index}. {challenge.question}")
+        st.text_area("Your answer", key=f"answer_{index}")
+        with st.expander("Show answer and evidence"):
+            st.write(f"**Answer:** {challenge.answer}")
+            st.write(f"**Evidence:** {challenge.evidence}")
