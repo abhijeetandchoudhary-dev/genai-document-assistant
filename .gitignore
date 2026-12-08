@@ -1,28 +1,10 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.coverage
-
-# Virtual environments
 .venv/
-venv/
-env/
-
-# Secrets and local config
+__pycache__/
+*.pyc
+.pytest_cache/
 .env
-.streamlit/secrets.toml
-
-# Editors and OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Local files and caches
-uploads/
-*.pdf
-*.txt
-ollama_models/
+data/
+*.db
+dist/
+build/
+*.egg-info/

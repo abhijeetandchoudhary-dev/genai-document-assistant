@@ -1,12 +1,31 @@
-"""Document assistant package."""
+"""Core package exports for GenAI Document Assistant."""
 
-from .document_loader import DocumentContent, load_document
-from .service import answer_question, create_challenges, summarise
+from .document_loader import DocumentContent, PageContent, load_document
+from .llm import ModelClient
+from .service import (
+    Challenge,
+    answer_question,
+    create_challenges,
+    generate_quiz,
+    generate_summary,
+    ingest_document,
+    stream_rag_answer,
+    summarise,
+)
+from .storage import Storage
 
 __all__ = [
+    "Challenge",
     "DocumentContent",
-    "load_document",
+    "ModelClient",
+    "PageContent",
+    "Storage",
     "answer_question",
     "create_challenges",
+    "generate_quiz",
+    "generate_summary",
+    "ingest_document",
+    "load_document",
+    "stream_rag_answer",
     "summarise",
 ]

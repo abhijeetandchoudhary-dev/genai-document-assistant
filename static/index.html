@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMind — GenAI Document Intelligence Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <svg class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="liquid-turbulence">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="3" result="noise">
+          <animate attributeName="baseFrequency" dur="16s" values="0.014 0.02;0.02 0.026;0.014 0.02" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div id="click-reveal-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ═══════════════ SIDEBAR NAVIGATION ═══════════════ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">◆</div>
+        <div>
+          <div class="brand-name">DocuMind</div>
+          <div class="brand-tag">Local Document AI</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active momentum-btn" data-view="dashboard">
+          <span class="nav-icon">◫</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item momentum-btn" data-view="documents">
+          <span class="nav-icon">◧</span><span>My Documents</span>
+        </button>
+        <button class="nav-item momentum-btn" data-view="workspace">
+          <span class="nav-icon">◈</span><span>AI Workspace</span>
+        </button>
+        <button class="nav-item momentum-btn" data-view="summarizer">
+          <span class="nav-icon">▤</span><span>Summarization Studio</span>
+        </button>
+        <button class="nav-item momentum-btn" data-view="quiz">
+          <span class="nav-icon">◎</span><span>Quiz &amp; Learning</span>
+        </button>
+        <button class="nav-item momentum-btn" data-view="settings">
+          <span class="nav-icon">⚙</span><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ollama-badge offline" id="sidebar-ollama-status">
+          <span class="dot"></span>
+          <span id="sidebar-ollama-text">Checking Ollama...</span>
+        </div>
+        <div class="sidebar-controls">
+          <button class="btn-subtle momentum-btn" id="btn-theme-toggle" title="Switch Theme">☀️ Light</button>
+          <button class="btn-subtle momentum-btn active" id="btn-fx-toggle" title="Toggle Motion FX">✨ FX</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main class="main-area">
+      <!-- 1. DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero-card" id="dashboard-hero">
+          <div class="liquid-bg">
+            <div class="liquid-grid"></div>
+            <div class="liquid-spotlight" id="liquid-spotlight"></div>
+          </div>
+          <div class="hero-inner">
+            <div class="hero-eyebrow">100% Local • Private • Hardware-Optimized</div>
+            <h1>Document Intelligence, Grounded in Your Files.</h1>
+            <p>Upload PDFs (including scanned pages via OCR) or TXT files, search semantically, chat with page-level citations, summarize, and test your knowledge.</p>
+            <div class="hero-actions">
+              <label class="btn-primary momentum-btn" for="quick-upload-input">
+                ＋ Quick Upload PDF / TXT
+              </label>
+              <input type="file" id="quick-upload-input" accept=".pdf,.txt" multiple hidden />
+              <button class="btn-secondary momentum-btn" data-goto="workspace">Open AI Workspace →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agentic Build Pipeline Tracker (visible during upload/indexing) -->
+        <div class="pipeline-bar hidden" id="ingest-pipeline">
+          <div class="pipeline-title">Ingestion Pipeline</div>
+          <div class="pipeline-steps">
+            <div class="p-step" data-step="extract">1. Extract Pages</div>
+            <div class="p-step" data-step="ocr">2. Selective OCR</div>
+            <div class="p-step" data-step="chunk">3. Chunking</div>
+            <div class="p-step" data-step="embed">4. Local Embeddings</div>
+            <div class="p-step" data-step="done">5. Indexed</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Documents Processed</div>
+            <div class="kpi-value" id="kpi-docs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Vector Chunks</div>
+            <div class="kpi-value" id="kpi-chunks">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Conversations</div>
+            <div class="kpi-value" id="kpi-convs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Quizzes Completed</div>
+            <div class="kpi-value" id="kpi-quizzes">0</div>
+          </div>
+        </div>
+
+        <div class="dash-columns">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Recent Documents</h3>
+              <button class="link-btn" data-goto="documents">View all</button>
+            </div>
+            <div id="dash-recent-docs" class="list-stack">
+              <div class="empty-state">No documents uploaded yet.</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Recent Activity</h3>
+              <button class="link-btn" data-goto="workspace">Open chat</button>
+            </div>
+            <div id="dash-recent-activity" class="list-stack">
+              <div class="empty-state">Start a conversation or quiz to see activity.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MY DOCUMENTS -->
+      <section class="view" id="view-documents">
+        <div class="view-header">
+          <div>
+            <h2>My Documents</h2>
+            <p class="muted">Manage PDF &amp; TXT files, collections, OCR status, and run semantic search.</p>
+          </div>
+          <div class="header-actions">
+            <input type="text" id="doc-collection-input" class="input" placeholder="Collection (e.g. Research)" value="General" style="width: 170px;" />
+            <label class="checkbox-pill"><input type="checkbox" id="doc-ocr-toggle" checked /> OCR</label>
+            <label class="btn-primary momentum-btn" for="docs-upload-input">＋ Upload Files</label>
+            <input type="file" id="docs-upload-input" accept=".pdf,.txt" multiple hidden />
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="doc-search-input" class="input" placeholder="Filter documents by filename..." />
+          <select id="doc-collection-filter" class="select">
+            <option value="All">All Collections</option>
+          </select>
+        </div>
+
+        <div class="docs-grid" id="docs-grid"></div>
+
+        <!-- Semantic Search Panel -->
+        <div class="panel semantic-panel">
+          <div class="panel-head">
+            <h3>Semantic Search Across Library</h3>
+          </div>
+          <div class="search-row">
+            <input type="text" id="semantic-query-input" class="input" placeholder="Search concepts or questions across all uploaded documents..." />
+            <button class="btn-primary momentum-btn" id="btn-semantic-search">Search</button>
+          </div>
+          <div id="semantic-results" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- 3. AI WORKSPACE -->
+      <section class="view" id="view-workspace">
+        <div class="workspace-grid">
+          <div class="conv-rail panel">
+            <div class="panel-head">
+              <h3>Conversations</h3>
+              <button class="btn-subtle momentum-btn" id="btn-new-conv">＋ New</button>
+            </div>
+            <div id="conv-list" class="conv-list"></div>
+          </div>
+
+          <div class="chat-main panel">
+            <div class="chat-topbar">
+              <div class="scope-bar">
+                <span class="scope-label">Scope:</span>
+                <div id="doc-scope-pills" class="scope-pills"></div>
+              </div>
+              <div class="agentic-status hidden" id="rag-agentic-status">
+                <span class="pulse-ring"></span>
+                <span id="rag-agentic-text">Retrieving relevant passages...</span>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+              <div class="empty-chat">
+                <h3>Ask anything about your documents</h3>
+                <p>Answers are strictly grounded in retrieved chunks with clickable page-level citations.</p>
+                <div class="suggested-qs" id="suggested-qs">
+                  <button class="suggest-pill momentum-btn">What is the main objective of this document?</button>
+                  <button class="suggest-pill momentum-btn">List the key findings or conclusions.</button>
+                  <button class="suggest-pill momentum-btn">What limitations or risks are mentioned?</button>
+                </div>
+              </div>
+            </div>
+
+            <form class="chat-composer" id="rag-chat-form">
+              <textarea id="rag-chat-input" rows="2" placeholder="Ask a grounded question about your selected documents..."></textarea>
+              <button type="submit" class="btn-primary momentum-btn" id="btn-rag-send">Send ↗</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SUMMARIZATION STUDIO -->
+      <section class="view" id="view-summarizer">
+        <div class="view-header">
+          <div>
+            <h2>Summarization Studio</h2>
+            <p class="muted">Generate structured, executive, quick, or detailed summaries grounded in your files.</p>
+          </div>
+        </div>
+
+        <div class="studio-controls panel">
+          <select id="sum-doc-select" class="select"></select>
+          <select id="sum-style-select" class="select">
+            <option value="structured">Structured Study Guide</option>
+            <option value="quick">Quick Summary (~100 words)</option>
+            <option value="detailed">Detailed Summary</option>
+            <option value="executive">Executive Brief + Action Items</option>
+          </select>
+          <button class="btn-primary momentum-btn" id="btn-generate-summary">Generate Summary</button>
+        </div>
+
+        <div class="panel summary-output-panel">
+          <div class="panel-head">
+            <h3 id="summary-title">Summary Output</h3>
+            <div class="export-btns hidden" id="summary-export-btns">
+              <button class="btn-subtle momentum-btn" id="btn-export-txt">Export TXT</button>
+              <button class="btn-subtle momentum-btn" id="btn-export-pdf">Export PDF</button>
+            </div>
+          </div>
+          <div id="summary-output" class="markdown-body">
+            <div class="empty-state">Select a document and summary style, then click Generate Summary.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. QUIZ & LEARNING STUDIO -->
+      <section class="view" id="view-quiz">
+        <div class="view-header">
+          <div>
+            <h2>Quiz &amp; Learning Studio</h2>
+            <p class="muted">Generate grounded comprehension questions and flip cards to verify answers &amp; citations.</p>
+          </div>
+          <div class="score-pill" id="quiz-score-pill">Score: —</div>
+        </div>
+
+        <div class="studio-controls panel">
+          <select id="quiz-doc-select" class="select"></select>
+          <select id="quiz-type-select" class="select">
+            <option value="mixed">Mixed Types</option>
+            <option value="mcq">Multiple Choice</option>
+            <option value="true_false">True / False</option>
+            <option value="short_answer">Short Answer</option>
+          </select>
+          <select id="quiz-diff-select" class="select">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <input type="number" id="quiz-count-input" class="input" min="1" max="10" value="3" style="width: 74px;" title="Number of questions" />
+          <input type="text" id="quiz-topic-input" class="input" placeholder="Optional topic focus..." />
+          <button class="btn-primary momentum-btn" id="btn-generate-quiz">Generate Quiz</button>
+        </div>
+
+        <div id="quiz-cards-grid" class="quiz-cards-grid">
+          <div class="empty-state panel">Choose a document and click Generate Quiz to start practicing.</div>
+        </div>
+
+        <div class="quiz-footer hidden" id="quiz-footer">
+          <button class="btn-primary momentum-btn" id="btn-submit-quiz">Submit &amp; Save Score</button>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS & DIAGNOSTICS -->
+      <section class="view" id="view-settings">
+        <div class="view-header">
+          <div>
+            <h2>Settings &amp; System Diagnostics</h2>
+            <p class="muted">Configure local Ollama models and inspect storage &amp; hardware readiness.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel">
+            <h3>Ollama Configuration</h3>
+            <div class="form-stack">
+              <label>Ollama Base URL</label>
+              <input type="text" id="set-ollama-url" class="input" />
+              <label>Active Chat Model (4GB VRAM optimized)</label>
+              <select id="set-chat-model" class="select"></select>
+              <label>Embedding Model</label>
+              <input type="text" id="set-embed-model" class="input" />
+              <button class="btn-primary momentum-btn" id="btn-save-settings">Save &amp; Reconnect</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>System Diagnostics</h3>
+            <div id="diagnostics-body" class="diag-list">Loading diagnostics...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/effects.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

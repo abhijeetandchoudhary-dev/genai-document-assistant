@@ -1,134 +1,61 @@
-# GenAI Document Assistant
+# DocuMind — GenAI Document Assistant
 
-A Streamlit application for local document summarisation, grounded question answering, and comprehension-question generation. Users can upload a PDF or TXT file and interact with it through an Ollama-hosted language model.
+A local-first, hardware-optimized AI Document Intelligence Platform built on top of `govardhanreddi/genai-document-assistant` (MIT License). Designed for Windows 11 laptops with 4GB VRAM (e.g., ASUS TUF A15 RTX 3050 + 16GB RAM) using **Ollama** local inference.
 
-## Key features
+## Features
 
-- Uploads PDF and UTF-8 TXT documents.
-- Extracts document text and basic metadata.
-- Produces a concise summary.
-- Answers questions using selected passages from the uploaded document.
-- Generates logic/comprehension challenges with answers and evidence.
-- Uses lazy model initialisation, clear error messages, environment-based configuration, and automated tests for the deterministic utilities.
+- **Dashboard**: KPI metrics, quick PDF/TXT upload with live ingestion pipeline tracker, recent documents, and activity.
+- **My Documents**: Multi-file PDF & TXT uploads, collections, search & filtering, rename/delete, and **Semantic Search** across all documents.
+- **Selective OCR**: Automatic **RapidOCR** fallback only on scanned PDF pages with no selectable text (zero overhead on digital PDFs).
+- **AI Workspace**: Multi-document RAG chat with streaming responses, persistent conversation history, and **clickable page-level citations** (`#page=X`).
+- **Summarization Studio**: Quick, Detailed, Executive, and Structured study summaries with **TXT** and **PDF** export.
+- **Quiz & Learning Studio**: Grounded MCQ, True/False, and Short-Answer quizzes with difficulty levels, **3D Flip Cards** for answer/citation reveal, and score tracking.
+- **Settings & Diagnostics**: Ollama connection status, model selection, Dark/Light themes, and storage diagnostics.
 
-## Architecture
+## Technology Stack
 
-```text
-PDF/TXT upload
-      │
-      ▼
-Document loader
-  - validates extension and size
-  - extracts text and metadata
-      │
-      ▼
-Context selector
-  - chunks document text
-  - ranks chunks by query-term overlap
-      │
-      ▼
-Ollama LLM
-  ├── summary prompt
-  ├── grounded Q&A prompt
-  └── JSON challenge prompt
-      │
-      ▼
-Streamlit interface
+- **Backend**: Python 3.10+, FastAPI, Uvicorn, SQLite
+- **Document & OCR**: PyMuPDF (`pymupdf`), RapidOCR (`rapidocr-onnxruntime`)
+- **Vector Retrieval**: Ollama `nomic-embed-text:latest` + NumPy cosine similarity + lexical hybrid scoring
+- **Local LLM**: Ollama (`llama3.2:1b` default for 4GB VRAM)
+- **Frontend**: Custom Linear/Notion-inspired SaaS UI (HTML/CSS/JS) with Dark/Light themes & interactive motion FX
+
+## Recommended Ollama Models (4GB VRAM)
+
+```powershell
+ollama pull llama3.2:1b
+ollama pull nomic-embed-text
 ```
 
-## Project structure
+## Quick Start (Windows 11)
+
+1. **One-time setup**: Double-click `setup.bat` (or run `.\setup.bat` in terminal).
+2. **Launch app**: Double-click `run.bat` (or run `.\run.bat` in terminal).
+3. Open **http://127.0.0.1:8001** in Brave or your default browser.
+
+## Project Structure
 
 ```text
-.
-├── app.py
+genai-document-assistant/
+├── server.py                  # FastAPI REST & SSE server
+├── setup.bat                  # Windows 11 venv + dependency setup
+├── run.bat                    # One-click launch (opens port 8001)
+├── requirements.txt           # Minimal runtime dependencies
+├── .env.example               # Hardware-tuned environment defaults
+├── DEVELOPMENT_LOG.md         # Phase-by-phase engineering log
 ├── src/document_assistant/
-│   ├── document_loader.py
-│   ├── llm.py
-│   ├── service.py
-│   └── text_utils.py
-├── tests/
-├── .env.example
-├── requirements.txt
-└── .streamlit/config.toml
+│   ├── config.py              # Hardware-aware defaults
+│   ├── storage.py             # SQLite persistence
+│   ├── document_loader.py     # PyMuPDF + selective RapidOCR
+│   ├── vector_store.py        # Hybrid semantic + lexical retrieval
+│   ├── llm.py                 # Ollama client (proxy-safe trust_env=False)
+│   ├── service.py             # RAG chat, summaries, quizzes
+│   └── text_utils.py          # Chunking & JSON helpers
+├── static/                    # Custom SaaS frontend (HTML, CSS, JS, FX)
+└── tests/                     # Unit & integration test suite
 ```
 
-## Prerequisites
+## Troubleshooting
 
-- Python 3.10 or newer
-- Ollama installed and running
-- A locally available model, defaulting to `gemma:2b`
-
-## Setup
-
-```bash
-python -m venv .venv
-```
-
-Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Prepare the local model:
-
-```bash
-ollama pull gemma:2b
-```
-
-Copy `.env.example` to `.env` and change the model or Ollama URL when needed.
-
-Run the application:
-
-```bash
-streamlit run app.py
-```
-
-## Grounding approach
-
-The application splits the document into overlapping chunks and ranks them using query-term overlap. Only the highest-ranked passages are sent to the model for Q&A. The prompt instructs the model to state when the answer is not supported by the supplied context.
-
-This is a lightweight retrieval approach rather than a production retrieval-augmented generation system. It does not use embeddings, a vector database, citations with page coordinates, or formal answer-quality evaluation.
-
-## Testing
-
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-The tests cover text chunking, context selection, JSON extraction, and challenge validation without requiring Ollama.
-
-## Security and privacy notes
-
-- Do not commit uploaded documents, `.env`, or Streamlit secrets.
-- Local inference can keep prompts on the machine running Ollama, but actual privacy depends on how Ollama and the host environment are configured.
-- Do not use this prototype for confidential, regulated, medical, or legal documents without an appropriate security review.
-
-## Future improvements
-
-- Add embeddings and a vector store for semantic retrieval.
-- Preserve page-level references during extraction.
-- Add OCR for scanned PDFs.
-- Add evaluation datasets for faithfulness and answer relevance.
-- Add model and response caching.
-
-## Author
-
-**Govardhan Reddy** — MSc Big Data Analytics candidate
-
-## Licence
-
-MIT
+- **Ollama shows Offline**: Make sure Ollama is running (`ollama serve`) and at least `llama3.2:1b` is pulled (`ollama list`).
+- **Port 8001 in use**: Edit `run.bat` to change `--port 8001` to another free port.

@@ -1,4 +1,8 @@
-streamlit>=1.47
-pypdf>=5.7
-langchain-ollama>=0.3
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.9
 python-dotenv>=1.0
+ollama>=0.6,<1
+pymupdf>=1.25
+rapidocr-onnxruntime>=1.2
+numpy>=1.26
