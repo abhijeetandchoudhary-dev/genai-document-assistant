@@ -1,4 +1,4 @@
-# DocuMind — GenAI Document Assistant
+# FolioAI — GenAI Document Assistant
 
 A local-first, hardware-optimized AI Document Intelligence Platform built on top of `govardhanreddi/genai-document-assistant` (MIT License). Designed for Windows 11 laptops with 4GB VRAM (e.g., ASUS TUF A15 RTX 3050 + 16GB RAM) using **Ollama** local inference.
 

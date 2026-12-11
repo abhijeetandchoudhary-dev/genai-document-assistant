@@ -82,7 +82,7 @@ def create_app(storage: Storage | None = None) -> FastAPI:
         "embed_model": cfg.embed_model,
     }
 
-    app = FastAPI(title="GenAI Document Assistant", version="2.0.0")
+    app = FastAPI(title="FolioAI — GenAI Document Assistant", version="2.0.0")
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

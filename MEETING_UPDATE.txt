@@ -1,5 +1,5 @@
 ================================================================================
-MEETING UPDATE — PROJECT 4: DOCUMIND (GENAI DOCUMENT ASSISTANT)
+MEETING UPDATE — PROJECT 4: FOLIOAI (GENAI DOCUMENT ASSISTANT)
 Folder: A:\tech fortune internship\projects\genai-document-assistant
 ================================================================================
 

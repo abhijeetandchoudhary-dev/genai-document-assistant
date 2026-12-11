@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ============================================
-echo   DocuMind - GenAI Document Assistant Setup
+echo   FolioAI - GenAI Document Assistant Setup
 echo ============================================
 
 where python >nul 2>&1

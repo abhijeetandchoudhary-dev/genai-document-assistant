@@ -11,7 +11,7 @@ if not exist ".venv\Scripts\python.exe" (
 set PYTHONPATH=src
 set URL=http://127.0.0.1:8001
 
-echo Starting DocuMind at %URL% ...
+echo Starting FolioAI at %URL% ...
 start "" /b cmd /c "timeout /t 2 >nul & (if exist \"%ProgramFiles%\BraveSoftware\Brave-Browser\Application\brave.exe\" (start \"\" \"%ProgramFiles%\BraveSoftware\Brave-Browser\Application\brave.exe\" %URL%) else (start \"\" %URL%))"
 
 ".venv\Scripts\python.exe" -m uvicorn server:app --host 127.0.0.1 --port 8001

@@ -1,5 +1,5 @@
 /**
- * DocuMind — GenAI Document Intelligence Studio Frontend
+ * FolioAI — GenAI Document Intelligence Studio Frontend
  */
 (() => {
   const state = {
@@ -40,7 +40,7 @@
   /* ── Navigation ─────────────────────────────────────────────────────── */
   function switchView(viewName, event = null) {
     if (viewName === state.view) return;
-    window.DocuMindFX.triggerClickReveal(event, "rgba(99, 102, 241, 0.14)", () => {
+    window.FolioFX.triggerClickReveal(event, "rgba(99, 102, 241, 0.14)", () => {
       state.view = viewName;
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
@@ -226,7 +226,7 @@
             loadDocuments();
           });
           card.querySelector(".btn-del").addEventListener("click", async () => {
-            window.DocuMindFX.disintegrateElement(card);
+            window.FolioFX.disintegrateElement(card);
             await fetch(`/api/documents/${doc.id}`, { method: "DELETE" });
             state.selectedDocIds.delete(doc.id);
             setTimeout(() => { loadDocuments(); loadDashboard(); }, 180);
@@ -345,7 +345,7 @@
       });
       item.querySelector(".btn-conv-del").addEventListener("click", async (e) => {
         e.stopPropagation();
-        window.DocuMindFX.disintegrateElement(item);
+        window.FolioFX.disintegrateElement(item);
         await fetch(`/api/conversations/${c.id}`, { method: "DELETE" });
         if (state.activeConvId === c.id) {
           state.activeConvId = null;
@@ -616,7 +616,7 @@
     $("btn-theme-toggle").addEventListener("click", (e) => {
       const next = state.theme === "dark" ? "light" : "dark";
       const color = next === "light" ? "rgba(246, 248, 251, 0.9)" : "rgba(10, 12, 16, 0.9)";
-      window.DocuMindFX.triggerClickReveal(e, color, () => {
+      window.FolioFX.triggerClickReveal(e, color, () => {
         state.theme = next;
         document.documentElement.setAttribute("data-theme", next);
         e.currentTarget.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
@@ -624,8 +624,8 @@
     });
 
     $("btn-fx-toggle").addEventListener("click", (e) => {
-      const next = !window.DocuMindFX.isEnabled();
-      window.DocuMindFX.setEnabled(next);
+      const next = !window.FolioFX.isEnabled();
+      window.FolioFX.setEnabled(next);
       e.currentTarget.classList.toggle("active", next);
     });
 
@@ -678,8 +678,8 @@
 
   async function init() {
     bindEvents();
-    window.DocuMindFX.initLiquidCursor();
-    window.DocuMindFX.initClickMomentum();
+    window.FolioFX.initLiquidCursor();
+    window.FolioFX.initClickMomentum();
     await loadHealth();
     await loadDashboard();
     await loadDocuments();

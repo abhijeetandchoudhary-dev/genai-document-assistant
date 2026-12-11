@@ -1,12 +1,12 @@
 /**
- * DocuMindFX — Tailored Interactive Motion Engine
+ * FolioFX — Tailored Interactive Motion Engine
  *  1. Liquid Cursor Reveal  (Dashboard Hero ambient spotlight)
- *  2. Click Path Reveal     (Theme toggle & view navigation)
+ *  2. Water Ripple VFX      (Clicks, theme & view transitions)
  *  3. Particle Disintegration (Document / conversation deletion)
  *  4. Object Click Momentum (Tactile spring impulse on buttons)
  *  5. 3D Flip Card          (Quiz flashcard reveal)
  */
-window.DocuMindFX = (() => {
+window.FolioFX = (() => {
   let enabled = true;
 
   function isEnabled() {
