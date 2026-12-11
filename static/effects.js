@@ -31,13 +31,89 @@ window.DocuMindFX = (() => {
     });
   }
 
-  function triggerClickReveal(event, color, onMidpoint) {
-    if (!enabled || !event) {
-      if (onMidpoint) onMidpoint();
-      return;
+  const ripples = [];
+  let rippleLoopActive = false;
+
+  function ensureRippleCanvas() {
+    let c = document.getElementById("water-ripple-canvas");
+    if (!c) {
+      c = document.createElement("canvas");
+      c.id = "water-ripple-canvas";
+      c.setAttribute("aria-hidden", "true");
+      Object.assign(c.style, {
+        position: "fixed", inset: "0", width: "100%", height: "100%",
+        pointerEvents: "none", zIndex: "975",
+      });
+      document.body.appendChild(c);
     }
-    const overlay = document.getElementById("click-reveal-overlay");
-    if (!overlay) {
+    return c;
+  }
+
+  function spawnWaterRipple(x, y, maxR = 85, rings = 3, duration = 640, rgb = "245, 158, 11", highlightRgb = "234, 88, 12") {
+    if (!enabled) return;
+    const now = performance.now();
+    for (let i = 0; i < rings; i++) {
+      ripples.push({
+        x, y, maxR: maxR * (1 - i * 0.14),
+        start: now + i * 75,
+        duration: duration + i * 85,
+        rgb: i % 2 === 0 ? rgb : highlightRgb,
+        lineWidth: Math.max(1.2, 2.7 - i * 0.55),
+      });
+    }
+    if (!rippleLoopActive) {
+      rippleLoopActive = true;
+      requestAnimationFrame(drawRipples);
+    }
+  }
+
+  function drawRipples(now) {
+    const c = ensureRippleCanvas();
+    const ctx = c.getContext("2d");
+    if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      if (now < rp.start) continue;
+      const t = (now - rp.start) / rp.duration;
+      if (t >= 1) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const ease = 1 - Math.pow(1 - t, 3);
+      const radius = Math.max(1, rp.maxR * ease);
+      const alpha = (1 - t) * 0.65;
+
+      const grad = ctx.createRadialGradient(rp.x, rp.y, Math.max(0, radius - 14), rp.x, rp.y, radius + 4);
+      grad.addColorStop(0, `rgba(${rp.rgb}, 0)`);
+      grad.addColorStop(0.7, `rgba(${rp.rgb}, ${(alpha * 0.35).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${rp.rgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, radius + 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(${rp.rgb}, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = rp.lineWidth * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (ripples.length > 0) {
+      requestAnimationFrame(drawRipples);
+    } else {
+      ctx.clearRect(0, 0, c.width, c.height);
+      rippleLoopActive = false;
+    }
+  }
+
+  function triggerClickReveal(event, _color, onMidpoint) {
+    if (!enabled || !event) {
       if (onMidpoint) onMidpoint();
       return;
     }
@@ -45,24 +121,22 @@ window.DocuMindFX = (() => {
     const y = event.clientY ?? window.innerHeight / 2;
     const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
-    overlay.style.background = color || "rgba(99, 102, 241, 0.18)";
-    overlay.style.opacity = "1";
-    overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
+    spawnWaterRipple(x, y, maxR * 0.92, 4, 780, "245, 158, 11", "234, 88, 12");
 
-    const anim = overlay.animate(
-      [
-        { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 0.85 },
-        { clipPath: `circle(${maxR}px at ${x}px ${y}px)`, opacity: 0.1 },
-      ],
-      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-    );
-    setTimeout(() => {
-      if (onMidpoint) onMidpoint();
-    }, 120);
-    anim.onfinish = () => {
-      overlay.style.opacity = "0";
-      overlay.style.clipPath = "none";
-    };
+    if (typeof document.startViewTransition === "function") {
+      const vt = document.startViewTransition(() => {
+        if (onMidpoint) onMidpoint();
+      });
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+          { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(() => {});
+      return;
+    }
+
+    if (onMidpoint) onMidpoint();
   }
 
   function disintegrateElement(el) {
@@ -113,6 +187,7 @@ window.DocuMindFX = (() => {
   function initClickMomentum() {
     document.addEventListener("pointerdown", (e) => {
       if (!enabled) return;
+      spawnWaterRipple(e.clientX, e.clientY, 72, 3, 560, "245, 158, 11", "234, 88, 12");
       const btn = e.target.closest(".momentum-btn");
       if (!btn || btn.disabled) return;
       btn.animate(

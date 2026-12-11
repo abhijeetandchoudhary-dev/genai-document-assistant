@@ -1,0 +1,55 @@
+================================================================================
+MEETING UPDATE — PROJECT 4: DOCUMIND (GENAI DOCUMENT ASSISTANT)
+Folder: A:\tech fortune internship\projects\genai-document-assistant
+================================================================================
+
+1. WHAT THIS PROJECT DOES
+-----------------------
+A full-featured local AI Document Intelligence Platform (transformed from
+govardhanreddi/genai-document-assistant) for managing PDF/TXT documents,
+running OCR on scanned pages, semantic search, grounded Q&A with page-level
+citations, structured summarization, and interactive quiz generation.
+
+2. HOW EVERYTHING WORKS (CURRENT ARCHITECTURE)
+----------------------------------------------
+- Modular Backend (src/document_assistant/ + server.py):
+  * config.py: Hardware-optimized defaults for 4GB VRAM / 16GB RAM Windows 11
+    (llama3.2:1b chat, nomic-embed-text embeddings, MAX_CONTEXT_CHARS=8000).
+  * document_loader.py: PyMuPDF page-by-page extraction + selective RapidOCR
+    (rapidocr-onnxruntime) triggered ONLY on scanned pages (<25 chars text).
+  * storage.py: Persistent SQLite database (data/assistant.db) storing documents,
+    collections, page-tagged chunks, cached embeddings, conversations, messages
+    with citations, summaries, and quiz scores.
+  * vector_store.py: Hybrid retrieval combining NumPy cosine similarity over
+    cached Ollama embeddings with lexical scoring.
+  * llm.py & service.py: Direct Ollama client (trust_env=False) supporting
+    SSE streaming RAG chat, 4 summary styles, and 3 quiz types.
+  * server.py: FastAPI server on port 8001 with REST, SSE streaming, TXT/PDF
+    summary export, and direct PDF page viewing (/api/documents/{id}/file#page=X).
+- Redesigned 6-Workspace SaaS Frontend (static/):
+  * Linear/Notion/Perplexity-inspired UI with Dark & Light themes:
+    1. Dashboard (KPIs, Quick Upload, Live Ingestion Pipeline, Recent Activity)
+    2. My Documents (Multi-upload, Collections, OCR badges, Semantic Search)
+    3. AI Workspace (Multi-doc RAG chat, persistent history, clickable citations)
+    4. Summarization Studio (Quick/Detailed/Executive/Structured + TXT/PDF export)
+    5. Quiz & Learning Studio (MCQ/True-False/Short-Answer + 3D Flip Cards + Score)
+    6. Settings & Diagnostics (Ollama models, DB/storage size, OS/Python info)
+  * Motion FX: Click Path Reveal, Liquid Cursor Reveal, Particle Disintegration,
+    3D Flip Cards, Object Click Momentum, and Agentic Pipeline tracker.
+
+3. KEY CHANGES MADE FROM THE ORIGINAL VERSION
+---------------------------------------------
+- Replaced basic single-document Streamlit app (app.py) and pypdf-only loader
+  with a modular FastAPI + SQLite + PyMuPDF + RapidOCR + custom SaaS platform.
+- Added multi-document collections, persistent chat history, cached local
+  embeddings, semantic search, clickable page-level citations, TXT/PDF summary
+  export, and interactive quiz scoring.
+- Added one-click Windows batch scripts (setup.bat, run.bat) and tuned defaults
+  for ASUS TUF A15 (RTX 3050 4GB VRAM).
+
+4. CURRENT STATUS (FOR MEETING)
+-------------------------------
+- Status: Complete, tested (8/8 pytest tests pass), verified live on port 8001
+  with llama3.2:1b and nomic-embed-text:latest.
+- Git: Committed locally (4fcb0b20), ready to push to GitHub.
+================================================================================
