@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,12 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
+
 <body>
   <svg class="svg-filters" aria-hidden="true">
     <defs>
       <filter id="liquid-turbulence">
         <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="5" result="noise">
-          <animate attributeName="baseFrequency" dur="16s" values="0.014 0.02;0.02 0.026;0.014 0.02" repeatCount="indefinite" />
+          <animate attributeName="baseFrequency" dur="16s" values="0.014 0.02;0.02 0.026;0.014 0.02"
+            repeatCount="indefinite" />
         </feTurbulence>
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
       </filter>
@@ -200,7 +203,8 @@
             </div>
 
             <form class="chat-composer" id="rag-chat-form">
-              <textarea id="rag-chat-input" rows="2" placeholder="Ask a grounded question about your selected documents..."></textarea>
+              <textarea id="rag-chat-input" rows="2"
+                placeholder="Ask a grounded question about your selected documents..."></textarea>
               <button type="submit" class="btn-primary momentum-btn" id="btn-rag-send">Send ↗</button>
             </form>
           </div>
@@ -321,4 +325,5 @@
   <script src="/static/effects.js"></script>
   <script src="/static/app.js"></script>
 </body>
+
 </html>
