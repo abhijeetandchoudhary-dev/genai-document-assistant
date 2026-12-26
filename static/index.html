@@ -264,20 +264,20 @@
         </div>
 
         <div class="studio-controls panel">
-          <select id="quiz-doc-select" class="select"></select>
-          <select id="quiz-type-select" class="select">
+          <select id="quiz-doc-select" class="select" aria-label="Document for quiz questions"></select>
+          <select id="quiz-type-select" class="select" aria-label="Quiz question type">
             <option value="mixed">Mixed Types</option>
             <option value="mcq">Multiple Choice</option>
             <option value="true_false">True / False</option>
             <option value="short_answer">Short Answer</option>
           </select>
-          <select id="quiz-diff-select" class="select">
+          <select id="quiz-diff-select" class="select" aria-label="Quiz difficulty">
             <option value="easy">Easy</option>
             <option value="medium" selected>Medium</option>
             <option value="hard">Hard</option>
           </select>
-          <input type="number" id="quiz-count-input" class="input" min="1" max="10" value="3" style="width: 74px;" />
-          <input type="text" id="quiz-topic-input" class="input" placeholder="Optional topic focus..." />
+          <input type="number" id="quiz-count-input" class="input" min="1" max="10" value="3" style="width: 74px;" aria-label="Number of quiz questions" />
+          <input type="text" id="quiz-topic-input" class="input" placeholder="Optional topic focus..." aria-label="Optional quiz topic" />
           <button class="btn-primary momentum-btn" id="btn-generate-quiz">Generate Quiz</button>
         </div>
 
