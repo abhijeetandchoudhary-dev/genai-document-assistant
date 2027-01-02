@@ -1,35 +1,14 @@
+/* ── Warm Cream & Terracotta Editorial Light Theme ── */
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
   --radius: 16px;
   --radius-sm: 10px;
-}
-
-/* ── Warm Espresso & Amber Terracotta Theme ── */
-[data-theme="dark"] {
-  --bg: #120e0c;
-  --bg-grad: radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.14), transparent 42%),
-             radial-gradient(circle at 88% 90%, rgba(234, 88, 12, 0.12), transparent 45%);
-  --bg-elevated: rgba(28, 22, 19, 0.9);
-  --bg-card: #1b1512;
-  --border: rgba(251, 191, 36, 0.12);
-  --text: #faf5ef;
-  --text-muted: #b8a99a;
-  --accent: #f59e0b;
-  --accent-2: #fb923c;
-  --accent-grad: linear-gradient(135deg, #f59e0b, #ea580c);
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --success: #34d399;
-  --danger: #f87171;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-[data-theme="light"] {
   --bg: #fbf8f3;
-  --bg-grad: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.12), transparent 42%),
-             radial-gradient(circle at 85% 90%, rgba(234, 88, 12, 0.08), transparent 45%);
-  --bg-elevated: rgba(255, 252, 247, 0.92);
+  --bg-grad: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.10), transparent 42%),
+             radial-gradient(circle at 85% 90%, rgba(234, 88, 12, 0.07), transparent 45%);
+  --bg-elevated: rgba(255, 252, 247, 0.94);
   --bg-card: #ffffff;
   --border: rgba(120, 53, 15, 0.11);
   --text: #271c15;

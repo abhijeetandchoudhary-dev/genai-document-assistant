@@ -3,7 +3,6 @@
  */
 (() => {
   const state = {
-    theme: "dark",
     view: "dashboard",
     documents: [],
     selectedDocIds: new Set(),
@@ -38,18 +37,16 @@
   }
 
   /* ── Navigation ─────────────────────────────────────────────────────── */
-  function switchView(viewName, event = null) {
+  function switchView(viewName) {
     if (viewName === state.view) return;
-    window.FolioFX.triggerClickReveal(event, "rgba(99, 102, 241, 0.14)", () => {
-      state.view = viewName;
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
-      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
-      if (viewName === "dashboard") loadDashboard();
-      if (viewName === "documents") loadDocuments();
-      if (viewName === "workspace") { loadDocuments(); loadConversations(); }
-      if (viewName === "summarizer" || viewName === "quiz") loadDocuments();
-      if (viewName === "settings") { loadHealth(); loadDiagnostics(); }
-    });
+    state.view = viewName;
+    document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
+    if (viewName === "dashboard") loadDashboard();
+    if (viewName === "documents") loadDocuments();
+    if (viewName === "workspace") { loadDocuments(); loadConversations(); }
+    if (viewName === "summarizer" || viewName === "quiz") loadDocuments();
+    if (viewName === "settings") { loadHealth(); loadDiagnostics(); }
   }
 
   /* ── Health & Diagnostics ───────────────────────────────────────────── */
@@ -613,22 +610,6 @@
       b.addEventListener("click", (e) => switchView(b.dataset.goto, e))
     );
 
-    $("btn-theme-toggle").addEventListener("click", (e) => {
-      const next = state.theme === "dark" ? "light" : "dark";
-      const color = next === "light" ? "rgba(246, 248, 251, 0.9)" : "rgba(10, 12, 16, 0.9)";
-      window.FolioFX.triggerClickReveal(e, color, () => {
-        state.theme = next;
-        document.documentElement.setAttribute("data-theme", next);
-        e.currentTarget.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
-      });
-    });
-
-    $("btn-fx-toggle").addEventListener("click", (e) => {
-      const next = !window.FolioFX.isEnabled();
-      window.FolioFX.setEnabled(next);
-      e.currentTarget.classList.toggle("active", next);
-    });
-
     $("quick-upload-input").addEventListener("change", (e) => handleFileUpload(e.target.files));
     $("docs-upload-input").addEventListener("change", (e) =>
       handleFileUpload(e.target.files, $("doc-collection-input").value, $("doc-ocr-toggle").checked)
@@ -678,8 +659,6 @@
 
   async function init() {
     bindEvents();
-    window.FolioFX.initLiquidCursor();
-    window.FolioFX.initClickMomentum();
     await loadHealth();
     await loadDashboard();
     await loadDocuments();
